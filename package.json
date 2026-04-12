@@ -1,0 +1,28 @@
+{
+  "name": "world-building-cms",
+  "version": "0.1.0",
+  "description": "Headless, agent-first worldbuilding knowledge base with git-native versioning",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "validate": "tsx scripts/validate.ts",
+    "reindex": "tsx scripts/reindex.ts",
+    "lint": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0",
+    "tsx": "^4.19.0"
+  },
+  "dependencies": {
+    "@duckdb/node-api": "^1.5.1-r.2",
+    "ajv": "^8.17.0",
+    "ajv-formats": "^3.0.0"
+  }
+}
