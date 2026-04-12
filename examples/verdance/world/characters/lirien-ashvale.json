@@ -1,0 +1,32 @@
+{
+  "tags": [
+    "keeper",
+    "scholar",
+    "leader",
+    "elven"
+  ],
+  "relations": [
+    {
+      "target_id": "the-keepers-of-the-spring",
+      "target_type": "faction",
+      "relation": "leads"
+    },
+    {
+      "target_id": "the-emerald-spire",
+      "target_type": "location",
+      "relation": "resides_at"
+    }
+  ],
+  "metadata": {},
+  "name": "Lirien Ashvale",
+  "body": "Last surviving member of the Keepers' Inner Circle, a rank that once held thirteen. Lirien has spent two centuries studying the wellsprings and is the foremost authority on their behavior. She discovered the pattern in the dying — that the springs are not failing randomly but going dark in a spiral, converging on the Emerald Spire. This finding, which she has shared with no one outside the Circle, haunts her every decision. She leads the Keepers with quiet ferocity, but privately she is preparing for the possibility that the Spire's spring will die too.",
+  "species": "elf",
+  "status": "alive",
+  "title": "Last of the Inner Circle",
+  "faction_id": "the-keepers-of-the-spring",
+  "location_id": "the-emerald-spire",
+  "id": "lirien-ashvale",
+  "type": "character",
+  "created_at": "2026-04-12T11:26:22.614Z",
+  "updated_at": "2026-04-12T11:26:22.614Z"
+}

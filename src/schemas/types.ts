@@ -3,13 +3,17 @@
  *
  * Every entity shares a common base shape (id, name, tags, body, timestamps)
  * and is stored as a single JSON file in the flat-file store.
+ *
+ * The 6 built-in types (character, location, faction, event, item, lore) have
+ * strong TypeScript interfaces. Custom types extend BaseEntity with arbitrary
+ * additional fields.
  */
 
 // ---------------------------------------------------------------------------
-// Entity type discriminator
+// Built-in entity type discriminator (for backward compat + strong typing)
 // ---------------------------------------------------------------------------
 
-export const ENTITY_TYPES = [
+export const BUILT_IN_ENTITY_TYPES = [
   "character",
   "location",
   "faction",
@@ -18,7 +22,12 @@ export const ENTITY_TYPES = [
   "lore",
 ] as const;
 
-export type EntityType = (typeof ENTITY_TYPES)[number];
+export type BuiltInEntityType = (typeof BUILT_IN_ENTITY_TYPES)[number];
+
+/** @deprecated Use the config-driven type registry instead. */
+export const ENTITY_TYPES = BUILT_IN_ENTITY_TYPES;
+/** @deprecated Use the config-driven type registry instead. */
+export type EntityType = BuiltInEntityType;
 
 // ---------------------------------------------------------------------------
 // Relation — typed reference between entities
@@ -26,18 +35,18 @@ export type EntityType = (typeof ENTITY_TYPES)[number];
 
 export interface Relation {
   target_id: string;
-  target_type: EntityType;
+  target_type: string;
   relation: string; // e.g. "member_of", "located_in", "enemy_of"
   metadata?: Record<string, unknown>;
 }
 
 // ---------------------------------------------------------------------------
-// Base entity — fields every entity shares
+// Base entity — fields every entity shares (built-in and custom)
 // ---------------------------------------------------------------------------
 
 export interface BaseEntity {
   id: string;
-  type: EntityType;
+  type: string;
   name: string;
   tags: string[];
   body: string; // freeform prose lore
@@ -45,10 +54,11 @@ export interface BaseEntity {
   metadata: Record<string, unknown>;
   created_at: string; // ISO 8601
   updated_at: string; // ISO 8601
+  [key: string]: unknown; // custom type-specific fields
 }
 
 // ---------------------------------------------------------------------------
-// Concrete entity types — extend BaseEntity with type-specific fields
+// Concrete built-in types — extend BaseEntity with type-specific fields
 // ---------------------------------------------------------------------------
 
 export interface Character extends BaseEntity {
@@ -101,13 +111,13 @@ export interface Lore extends BaseEntity {
 }
 
 // ---------------------------------------------------------------------------
-// Union type
+// Union type (built-in types only; custom types use BaseEntity)
 // ---------------------------------------------------------------------------
 
-export type Entity = Character | Location | Faction | Event | Item | Lore;
+export type Entity = Character | Location | Faction | Event | Item | Lore | BaseEntity;
 
 // ---------------------------------------------------------------------------
-// Map from entity type string to its TS interface
+// Map from built-in type string to its TS interface
 // ---------------------------------------------------------------------------
 
 export interface EntityTypeMap {
@@ -117,10 +127,25 @@ export interface EntityTypeMap {
   event: Event;
   item: Item;
   lore: Lore;
+  [key: string]: BaseEntity; // custom types
 }
 
 // ---------------------------------------------------------------------------
-// Helper: slug from name (used for file naming)
+// Entity input — what you pass to create(). Ergonomic defaults applied.
+// ---------------------------------------------------------------------------
+
+export interface EntityInput {
+  name: string;
+  body: string;
+  id?: string;
+  tags?: string[];
+  relations?: Relation[];
+  metadata?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
 // ---------------------------------------------------------------------------
 
 export function slugify(name: string): string {
@@ -130,19 +155,15 @@ export function slugify(name: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-// ---------------------------------------------------------------------------
-// Helper: directory name for entity type
-// ---------------------------------------------------------------------------
-
-const TYPE_DIR: Record<EntityType, string> = {
-  character: "characters",
-  location: "locations",
-  faction: "factions",
-  event: "events",
-  item: "items",
-  lore: "lore",
-};
-
-export function entityTypeDir(type: EntityType): string {
-  return TYPE_DIR[type];
+/** @deprecated Use the config-driven type registry instead. */
+export function entityTypeDir(type: string): string {
+  const dirs: Record<string, string> = {
+    character: "characters",
+    location: "locations",
+    faction: "factions",
+    event: "events",
+    item: "items",
+    lore: "lore",
+  };
+  return dirs[type] ?? type;
 }

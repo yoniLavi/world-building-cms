@@ -1,0 +1,16 @@
+{
+  "tags": [
+    "historical",
+    "foundational"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "First Crossing",
+  "body": "The event that began everything: the first successful transit of a human consciousness from Prime to another reality (later designated R-009, a mostly empty reality with slightly different gravitational constants). The Walker, whose name has been classified by the Cartographers, spent eleven seconds in R-009 before involuntarily snapping back to Prime. Those eleven seconds proved that the Lattice was not merely a mathematical abstraction but a traversable structure. The Walker subsequently reported persistent changes in their perception — they could 'see' the Lattice overlaid on normal reality, a condition that has since been replicated in all trained Walkers.",
+  "date_in_world": "Lattice Standard Year 2651",
+  "outcome": "Proof of Lattice traversability; founding of the Cartographers' Guild",
+  "id": "first-crossing",
+  "type": "event",
+  "created_at": "2026-04-12T11:26:42.271Z",
+  "updated_at": "2026-04-12T11:26:42.271Z"
+}

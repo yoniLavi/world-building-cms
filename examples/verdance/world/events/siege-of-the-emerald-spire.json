@@ -1,0 +1,23 @@
+{
+  "tags": [
+    "battle",
+    "political",
+    "recent"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "Siege of the Emerald Spire",
+  "body": "Three years ago, a Harvester expeditionary force attempted to seize the Emerald Spire by force, arguing that the Keepers were selfishly hoarding the last major wellspring while the world died. The siege lasted forty days. The Spire's wards held, but only because Lirien channeled so much of the wellspring's power into defense that the surrounding forest began to wither. The siege was broken when Whisper brokered a ceasefire in exchange for the Keepers agreeing to sell limited quantities of essence through Harvester channels. Both sides consider this arrangement temporary.",
+  "date_in_world": "Year 1232 of the Spring Calendar",
+  "location_id": "the-emerald-spire",
+  "outcome": "Ceasefire; limited essence trade agreement; lasting animosity between factions",
+  "participants": [
+    "lirien-ashvale",
+    "thorne-blackthistle",
+    "whisper"
+  ],
+  "id": "siege-of-the-emerald-spire",
+  "type": "event",
+  "created_at": "2026-04-12T11:26:22.647Z",
+  "updated_at": "2026-04-12T11:26:22.647Z"
+}

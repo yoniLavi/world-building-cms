@@ -1,0 +1,19 @@
+{
+  "tags": [
+    "protectors",
+    "ancient",
+    "declining"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "The Keepers of the Spring",
+  "body": "An ancient order sworn to protect the wellsprings and steward the world's magic. Once the most respected institution on the continent, their numbers have dwindled alongside the springs they guard. The remaining Keepers are divided: the orthodox majority insist on preservation and rationing, while a growing reformist wing argues for radical action — including weaponizing what remains. They maintain the Emerald Spire as their last true stronghold.",
+  "motto": "We tend the light that others may see.",
+  "headquarters_id": "the-emerald-spire",
+  "alignment": "lawful good",
+  "id": "the-keepers-of-the-spring",
+  "type": "faction",
+  "created_at": "2026-04-12T11:26:22.605Z",
+  "updated_at": "2026-04-12T11:26:22.659Z",
+  "leader_id": "lirien-ashvale"
+}

@@ -4,6 +4,7 @@
  * Directory layout:
  *   <worldDir>/characters/<slug>.json
  *   <worldDir>/locations/<slug>.json
+ *   <worldDir>/planets/<slug>.json      ← custom types work the same way
  *   ...
  *
  * This module is the only place that touches the filesystem directly.
@@ -13,25 +14,31 @@
 
 import { readFile, writeFile, readdir, mkdir, unlink, access } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  type Entity,
-  type EntityType,
-  type BaseEntity,
-  ENTITY_TYPES,
-  entityTypeDir,
-  slugify,
-} from "../schemas/types.js";
+import type { BaseEntity } from "../schemas/types.js";
+import { slugify } from "../schemas/types.js";
+import type { TypeDef } from "../config.js";
+import { BUILT_IN_TYPE_DEFS } from "../config.js";
 
 export interface FileStoreOptions {
   /** Root directory of the world data (default: "world") */
   worldDir: string;
+  /** Type registry: typeName → TypeDef. Defaults to built-in types. */
+  types?: Record<string, TypeDef>;
 }
 
 export class FileStore {
   readonly worldDir: string;
+  /** Map of typeName → TypeDef for all registered entity types. */
+  readonly types: Record<string, TypeDef>;
 
   constructor(opts: FileStoreOptions) {
     this.worldDir = opts.worldDir;
+    this.types = opts.types ?? BUILT_IN_TYPE_DEFS;
+  }
+
+  /** All registered type names. */
+  get typeNames(): string[] {
+    return Object.keys(this.types);
   }
 
   // -----------------------------------------------------------------------
@@ -39,12 +46,14 @@ export class FileStore {
   // -----------------------------------------------------------------------
 
   /** Directory for a given entity type, e.g. `world/characters` */
-  typeDirPath(type: EntityType): string {
-    return join(this.worldDir, entityTypeDir(type));
+  typeDirPath(type: string): string {
+    const def = this.types[type];
+    const dirName = def?.plural ?? type;
+    return join(this.worldDir, dirName);
   }
 
   /** Full path for an entity file, e.g. `world/characters/elara-voss.json` */
-  entityFilePath(type: EntityType, id: string): string {
+  entityFilePath(type: string, id: string): string {
     return join(this.typeDirPath(type), `${id}.json`);
   }
 
@@ -53,11 +62,11 @@ export class FileStore {
   // -----------------------------------------------------------------------
 
   /** Read a single entity by type and id. Returns null if not found. */
-  async read(type: EntityType, id: string): Promise<Entity | null> {
+  async read(type: string, id: string): Promise<BaseEntity | null> {
     const path = this.entityFilePath(type, id);
     try {
       const raw = await readFile(path, "utf-8");
-      return JSON.parse(raw) as Entity;
+      return JSON.parse(raw) as BaseEntity;
     } catch (err: unknown) {
       if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
       throw err;
@@ -65,7 +74,7 @@ export class FileStore {
   }
 
   /** List all entities of a given type. */
-  async listByType(type: EntityType): Promise<Entity[]> {
+  async listByType(type: string): Promise<BaseEntity[]> {
     const dir = this.typeDirPath(type);
     try {
       const files = await readdir(dir);
@@ -73,7 +82,7 @@ export class FileStore {
       const results = await Promise.all(
         jsonFiles.map(async (f) => {
           const raw = await readFile(join(dir, f), "utf-8");
-          return JSON.parse(raw) as Entity;
+          return JSON.parse(raw) as BaseEntity;
         }),
       );
       return results;
@@ -83,10 +92,10 @@ export class FileStore {
     }
   }
 
-  /** List all entities across all types. */
-  async listAll(): Promise<Entity[]> {
+  /** List all entities across all registered types. */
+  async listAll(): Promise<BaseEntity[]> {
     const results = await Promise.all(
-      ENTITY_TYPES.map((type) => this.listByType(type)),
+      this.typeNames.map((type) => this.listByType(type)),
     );
     return results.flat();
   }
@@ -96,7 +105,7 @@ export class FileStore {
   // -----------------------------------------------------------------------
 
   /** Write an entity to disk. Creates the type directory if needed. */
-  async write(entity: Entity): Promise<string> {
+  async write(entity: BaseEntity): Promise<string> {
     const dir = this.typeDirPath(entity.type);
     await mkdir(dir, { recursive: true });
     const path = this.entityFilePath(entity.type, entity.id);
@@ -110,7 +119,7 @@ export class FileStore {
   // -----------------------------------------------------------------------
 
   /** Delete an entity file. Returns true if deleted, false if not found. */
-  async delete(type: EntityType, id: string): Promise<boolean> {
+  async delete(type: string, id: string): Promise<boolean> {
     const path = this.entityFilePath(type, id);
     try {
       await unlink(path);
@@ -126,7 +135,7 @@ export class FileStore {
   // -----------------------------------------------------------------------
 
   /** Check if an entity file exists. */
-  async exists(type: EntityType, id: string): Promise<boolean> {
+  async exists(type: string, id: string): Promise<boolean> {
     const path = this.entityFilePath(type, id);
     try {
       await access(path);
@@ -157,7 +166,9 @@ export class FileStore {
 
   async init(): Promise<void> {
     await Promise.all(
-      ENTITY_TYPES.map((type) => mkdir(this.typeDirPath(type), { recursive: true })),
+      this.typeNames.map((type) =>
+        mkdir(this.typeDirPath(type), { recursive: true }),
+      ),
     );
   }
 }

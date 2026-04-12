@@ -1,0 +1,18 @@
+{
+  "tags": [
+    "merchants",
+    "extractors",
+    "pragmatic"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "The Harvesters Compact",
+  "body": "A loose alliance of merchants, alchemists, and opportunists who extract, bottle, and sell wellspring essence. They argue that hoarding magic in dying springs helps no one — better to extract it while it lasts and distribute it to those who can pay. Their methods accelerate wellspring depletion, which the Keepers consider tantamount to murder. The Compact's real power lies in its network: they have agents in every major city and a monopoly on essence trade routes.",
+  "motto": "What good is a candle in a sealed room?",
+  "alignment": "neutral",
+  "id": "the-harvesters-compact",
+  "type": "faction",
+  "created_at": "2026-04-12T11:26:22.611Z",
+  "updated_at": "2026-04-12T11:26:22.662Z",
+  "leader_id": "thorne-blackthistle"
+}

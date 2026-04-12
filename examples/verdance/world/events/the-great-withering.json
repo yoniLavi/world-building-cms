@@ -1,0 +1,21 @@
+{
+  "tags": [
+    "catastrophe",
+    "turning-point",
+    "mystery"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "The Great Withering",
+  "body": "Eighteen years ago, on a single night, fourteen wellsprings across the continent went dark simultaneously. It was the largest mass failure in recorded history and the event that transformed the slow decline into an existential crisis. Entire regions collapsed into Withering within months. Millions were displaced. The Keepers were blamed for failing to prevent it; the Harvesters' Compact formed in the aftermath, arguing that the Keepers' passive stewardship had failed. To this day, no one knows what caused the simultaneous failure — but Lirien's spiral models suggest it was not random. Something triggered it.",
+  "date_in_world": "Year 1217 of the Spring Calendar",
+  "outcome": "Fourteen wellsprings destroyed; rise of the Harvesters' Compact; Keepers' authority shattered",
+  "participants": [
+    "lirien-ashvale",
+    "thorne-blackthistle"
+  ],
+  "id": "the-great-withering",
+  "type": "event",
+  "created_at": "2026-04-12T11:26:22.637Z",
+  "updated_at": "2026-04-12T11:26:22.637Z"
+}

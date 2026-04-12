@@ -1,0 +1,24 @@
+{
+  "tags": [
+    "artifact",
+    "legendary",
+    "hope"
+  ],
+  "relations": [
+    {
+      "target_id": "the-keepers-of-the-spring",
+      "target_type": "faction",
+      "relation": "guarded_by"
+    }
+  ],
+  "metadata": {},
+  "name": "The Verdance Seed",
+  "body": "A fist-sized crystalline seed, warm to the touch, that pulses with a green light matching the rhythm of the Emerald Spire's wellspring. According to Keeper lore, the Seed was harvested from the First Spring at the dawn of the world and can be planted to birth a new wellspring — but only in ground that has never known magic. The problem: after millennia of wellspring activity, no such ground is believed to exist on the continent. The Seed is kept in the deepest chamber of the Rootvault, behind wards that require three Inner Circle members to open. Lirien is the only one left.",
+  "item_type": "artifact",
+  "rarity": "unique",
+  "location_id": "the-rootvault",
+  "id": "the-verdance-seed",
+  "type": "item",
+  "created_at": "2026-04-12T11:26:22.628Z",
+  "updated_at": "2026-04-12T11:26:22.628Z"
+}

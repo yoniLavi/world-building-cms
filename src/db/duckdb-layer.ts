@@ -11,14 +11,8 @@
 import { DuckDBInstance } from "@duckdb/node-api";
 import type { DuckDBConnection } from "@duckdb/node-api";
 import { join } from "node:path";
-import {
-  type Entity,
-  type EntityType,
-  type EntityTypeMap,
-  ENTITY_TYPES,
-  entityTypeDir,
-  slugify,
-} from "../schemas/types.js";
+import type { BaseEntity, EntityInput } from "../schemas/types.js";
+import { slugify } from "../schemas/types.js";
 import { FileStore } from "../store/file-store.js";
 import { Validator } from "../validation/validator.js";
 
@@ -42,9 +36,9 @@ export class DuckDBLayer {
   readonly store: FileStore;
   private readonly validator: Validator;
 
-  constructor(store: FileStore) {
+  constructor(store: FileStore, validator: Validator) {
     this.store = store;
-    this.validator = new Validator();
+    this.validator = validator;
   }
 
   // -----------------------------------------------------------------------
@@ -77,10 +71,6 @@ export class DuckDBLayer {
   // Raw SQL query
   // -----------------------------------------------------------------------
 
-  /**
-   * Execute an arbitrary SQL query and return typed results.
-   * Useful for ad-hoc or complex cross-entity queries.
-   */
   async query<T = Record<string, unknown>>(sql: string): Promise<QueryResult<T>> {
     const conn = this.ensureConn();
     const reader = await conn.runAndReadAll(sql);
@@ -96,37 +86,22 @@ export class DuckDBLayer {
   // Typed entity queries
   // -----------------------------------------------------------------------
 
-  /**
-   * Build a glob pattern for JSON files of a given entity type.
-   * E.g. `/abs/path/world/characters/*.json`
-   */
-  private globPattern(type: EntityType): string {
-    return join(this.store.worldDir, entityTypeDir(type), "*.json");
+  private globPattern(type: string): string {
+    return join(this.store.typeDirPath(type), "*.json");
   }
 
-  /**
-   * Read all entities of a given type via DuckDB.
-   */
-  async queryByType<T extends EntityType>(
-    type: T,
-  ): Promise<EntityTypeMap[T][]> {
+  async queryByType(type: string): Promise<BaseEntity[]> {
     const pattern = this.globPattern(type);
-    const result = await this.query<EntityTypeMap[T]>(
+    const result = await this.query<BaseEntity>(
       `SELECT * FROM read_json_auto('${pattern}', union_by_name=true)`,
     );
     return result.rows;
   }
 
-  /**
-   * Read a single entity by type and id.
-   */
-  async getById<T extends EntityType>(
-    type: T,
-    id: string,
-  ): Promise<EntityTypeMap[T] | null> {
+  async getById(type: string, id: string): Promise<BaseEntity | null> {
     const filepath = this.store.entityFilePath(type, id);
     try {
-      const result = await this.query<EntityTypeMap[T]>(
+      const result = await this.query<BaseEntity>(
         `SELECT * FROM read_json_auto('${filepath}')`,
       );
       return result.rows[0] ?? null;
@@ -135,33 +110,19 @@ export class DuckDBLayer {
     }
   }
 
-  /**
-   * Query entities of a type with a SQL WHERE clause.
-   *
-   * Example:
-   *   db.queryWhere("character", "faction_id = 'iron-compact'")
-   */
-  async queryWhere<T extends EntityType>(
-    type: T,
-    where: string,
-  ): Promise<EntityTypeMap[T][]> {
+  async queryWhere(type: string, where: string): Promise<BaseEntity[]> {
     const pattern = this.globPattern(type);
-    const result = await this.query<EntityTypeMap[T]>(
+    const result = await this.query<BaseEntity>(
       `SELECT * FROM read_json_auto('${pattern}', union_by_name=true) WHERE ${where}`,
     );
     return result.rows;
   }
 
-  /**
-   * Query across all entity types.
-   */
-  async queryAll(): Promise<Entity[]> {
-    const typeQueries = ENTITY_TYPES.map((type) => {
+  async queryAll(): Promise<BaseEntity[]> {
+    const typeQueries = this.store.typeNames.map((type) => {
       const pattern = this.globPattern(type);
       return `SELECT * FROM read_json_auto('${pattern}', union_by_name=true)`;
     });
-    // UNION ALL across all types — each type may have different columns,
-    // so we select only the base columns for cross-type queries.
     const sql = typeQueries
       .map(
         (q) =>
@@ -169,28 +130,19 @@ export class DuckDBLayer {
       )
       .join(" UNION ALL ");
 
-    const result = await this.query<Entity>(sql);
+    const result = await this.query<BaseEntity>(sql);
     return result.rows;
   }
 
-  /**
-   * Search entities by tag.
-   */
-  async queryByTag<T extends EntityType>(
-    type: T,
-    tag: string,
-  ): Promise<EntityTypeMap[T][]> {
+  async queryByTag(type: string, tag: string): Promise<BaseEntity[]> {
     return this.queryWhere(type, `list_contains(tags, '${tag}')`);
   }
 
-  /**
-   * Full-text search across entity names and bodies.
-   */
-  async search(text: string, type?: EntityType): Promise<Entity[]> {
+  async search(text: string, type?: string): Promise<BaseEntity[]> {
     const escapedText = text.replace(/'/g, "''").toLowerCase();
     if (type) {
       const pattern = this.globPattern(type);
-      const result = await this.query<Entity>(
+      const result = await this.query<BaseEntity>(
         `SELECT * FROM read_json_auto('${pattern}', union_by_name=true)
          WHERE lower(name) LIKE '%${escapedText}%'
             OR lower(body) LIKE '%${escapedText}%'`,
@@ -198,9 +150,8 @@ export class DuckDBLayer {
       return result.rows;
     }
 
-    // Search across all types
-    const results: Entity[] = [];
-    for (const t of ENTITY_TYPES) {
+    const results: BaseEntity[] = [];
+    for (const t of this.store.typeNames) {
       try {
         const partial = await this.search(text, t);
         results.push(...partial);
@@ -215,28 +166,21 @@ export class DuckDBLayer {
   // Write operations
   // -----------------------------------------------------------------------
 
-  /**
-   * Create a new entity. Validates schema before writing.
-   * Returns the created entity.
-   */
-  async create<T extends EntityType>(
-    type: T,
-    data: Omit<EntityTypeMap[T], "id" | "type" | "created_at" | "updated_at"> & {
-      id?: string;
-    },
-  ): Promise<EntityTypeMap[T]> {
+  async create(type: string, data: EntityInput): Promise<BaseEntity> {
     const now = new Date().toISOString();
-    const id = data.id ?? slugify(data.name);
+    const id = (data.id as string | undefined) ?? slugify(data.name);
 
-    const entity = {
+    const entity: BaseEntity = {
+      tags: [],
+      relations: [],
+      metadata: {},
       ...data,
       id,
       type,
       created_at: now,
       updated_at: now,
-    } as EntityTypeMap[T];
+    };
 
-    // Validate schema
     const validation = this.validator.validateSchema(entity);
     if (!validation.valid) {
       throw new Error(
@@ -244,7 +188,6 @@ export class DuckDBLayer {
       );
     }
 
-    // Check for existing entity with same id
     if (await this.store.exists(type, id)) {
       throw new Error(`Entity ${type}/${id} already exists`);
     }
@@ -253,28 +196,24 @@ export class DuckDBLayer {
     return entity;
   }
 
-  /**
-   * Update an existing entity. Merges the provided fields with the existing
-   * entity, validates, then writes.
-   */
-  async update<T extends EntityType>(
-    type: T,
+  async update(
+    type: string,
     id: string,
-    updates: Partial<Omit<EntityTypeMap[T], "id" | "type" | "created_at">>,
-  ): Promise<EntityTypeMap[T]> {
+    updates: Record<string, unknown>,
+  ): Promise<BaseEntity> {
     const existing = await this.store.read(type, id);
     if (!existing) {
       throw new Error(`Entity ${type}/${id} not found`);
     }
 
-    const updated = {
+    const updated: BaseEntity = {
       ...existing,
       ...updates,
-      id, // cannot change id
-      type, // cannot change type
-      created_at: existing.created_at, // preserve original
+      id,
+      type,
+      created_at: existing.created_at,
       updated_at: new Date().toISOString(),
-    } as EntityTypeMap[T];
+    };
 
     const validation = this.validator.validateSchema(updated);
     if (!validation.valid) {
@@ -287,11 +226,7 @@ export class DuckDBLayer {
     return updated;
   }
 
-  /**
-   * Delete an entity by type and id.
-   * Returns true if deleted, false if not found.
-   */
-  async delete(type: EntityType, id: string): Promise<boolean> {
+  async delete(type: string, id: string): Promise<boolean> {
     return this.store.delete(type, id);
   }
 
@@ -299,9 +234,6 @@ export class DuckDBLayer {
   // Integrity
   // -----------------------------------------------------------------------
 
-  /**
-   * Run full validation: schema conformance + referential integrity.
-   */
   async validate() {
     return this.validator.validateAll(this.store);
   }

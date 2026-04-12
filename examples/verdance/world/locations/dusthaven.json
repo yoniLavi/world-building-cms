@@ -1,0 +1,18 @@
+{
+  "tags": [
+    "frontier",
+    "trade",
+    "withered"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "Dusthaven",
+  "body": "A frontier town built from the bones of a dead wellspring. When the Ashwell went dark forty years ago, most people fled. Those who stayed learned to survive without magic — or learned to buy it. Now Dusthaven is the largest free market for bottled wellspring essence, attracting traders, Harvesters, and the desperate in equal measure. The buildings are bleached grey by the Withering that encroaches from the east.",
+  "region": "The Pallid Steppe",
+  "climate": "arid",
+  "population": 8500,
+  "id": "dusthaven",
+  "type": "location",
+  "created_at": "2026-04-12T11:26:22.597Z",
+  "updated_at": "2026-04-12T11:26:22.597Z"
+}

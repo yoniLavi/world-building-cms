@@ -1,0 +1,23 @@
+{
+  "tags": [
+    "anomaly",
+    "ongoing",
+    "dangerous"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "The Bleed",
+  "body": "A persistent and worsening condition observed at anchor points throughout the Lattice: elements from one reality begin appearing in the adjacent reality without any transit event. A tree from Verdance grows in a Prime laboratory. Fragments of Machina's processing substrate materialize inside the Nexus. At first these were curiosities — now they are structural concerns. The Bleed appears to be correlated with anchor activity: the more traffic an anchor carries, the more permeable it becomes. The Cartographers have reduced all non-essential transits, but the Bleed continues to worsen even with reduced traffic, suggesting it may be self-reinforcing.",
+  "category": "structural decay",
+  "severity": "major",
+  "scope": "lattice-wide",
+  "affected_reality_ids": [
+    "prime",
+    "verdance",
+    "machina"
+  ],
+  "id": "the-bleed",
+  "type": "phenomenon",
+  "created_at": "2026-04-12T11:26:42.245Z",
+  "updated_at": "2026-04-12T11:26:42.245Z"
+}

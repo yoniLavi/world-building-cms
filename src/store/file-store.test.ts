@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { FileStore } from "./file-store.js";
-import type { Character, Location } from "../schemas/types.js";
+import type { BaseEntity } from "../schemas/types.js";
 
 describe("FileStore", () => {
   let store: FileStore;
@@ -19,7 +19,7 @@ describe("FileStore", () => {
     await rm(tempDir, { recursive: true, force: true });
   });
 
-  const makeChar = (overrides: Partial<Character> = {}): Character => ({
+  const makeChar = (overrides: Partial<BaseEntity> = {}): BaseEntity => ({
     id: "test-char",
     type: "character",
     name: "Test Character",
@@ -61,7 +61,7 @@ describe("FileStore", () => {
 
   it("lists all entities across types", async () => {
     await store.write(makeChar());
-    const loc: Location = {
+    const loc: BaseEntity = {
       id: "test-loc",
       type: "location",
       name: "Test Location",
@@ -108,5 +108,18 @@ describe("FileStore", () => {
   it("resolves entity file path correctly", () => {
     const path = store.entityFilePath("character", "elara-voss");
     expect(path).toContain("characters/elara-voss.json");
+  });
+
+  it("uses custom type registry for directory names", async () => {
+    const customStore = new FileStore({
+      worldDir: join(tempDir, "custom"),
+      types: {
+        planet: { plural: "planets" },
+        species: { plural: "species" },
+      },
+    });
+
+    expect(customStore.typeDirPath("planet")).toContain("planets");
+    expect(customStore.typeNames).toEqual(["planet", "species"]);
   });
 });

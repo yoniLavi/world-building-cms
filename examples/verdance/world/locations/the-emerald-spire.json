@@ -1,0 +1,18 @@
+{
+  "tags": [
+    "wellspring",
+    "fortress",
+    "sacred"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "The Emerald Spire",
+  "body": "A tower of living crystal that rises half a mile above the Greenveil Forest. The last major wellspring pulses at its heart, visible as a column of green-gold light that pierces the clouds on clear nights. The Keepers have fortified it into a combination temple, library, and fortress. Its walls hum with a frequency that repels the Withering — for now.",
+  "region": "Greenveil Heartland",
+  "climate": "magically temperate",
+  "population": 3200,
+  "id": "the-emerald-spire",
+  "type": "location",
+  "created_at": "2026-04-12T11:26:22.587Z",
+  "updated_at": "2026-04-12T11:26:22.587Z"
+}

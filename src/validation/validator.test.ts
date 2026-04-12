@@ -4,13 +4,13 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { Validator } from "./validator.js";
 import { FileStore } from "../store/file-store.js";
-import type { Character, Faction } from "../schemas/types.js";
+import type { BaseEntity } from "../schemas/types.js";
 
 describe("Validator", () => {
   const validator = new Validator();
 
   describe("schema validation", () => {
-    const validChar: Character = {
+    const validChar: BaseEntity = {
       id: "test",
       type: "character",
       name: "Test",
@@ -55,7 +55,7 @@ describe("Validator", () => {
     });
 
     it("validates a faction", () => {
-      const faction: Faction = {
+      const faction: BaseEntity = {
         id: "test-faction",
         type: "faction",
         name: "Test Faction",
@@ -87,7 +87,7 @@ describe("Validator", () => {
     it("rejects malformed relations", () => {
       const result = validator.validateSchema({
         ...validChar,
-        relations: [{ target_id: "x" }], // missing target_type and relation
+        relations: [{ target_id: "x" }],
       });
       expect(result.valid).toBe(false);
     });
@@ -108,7 +108,7 @@ describe("Validator", () => {
     });
 
     it("passes when all references are valid", async () => {
-      const faction: Faction = {
+      const faction: BaseEntity = {
         id: "iron-compact",
         type: "faction",
         name: "Iron Compact",
@@ -121,7 +121,7 @@ describe("Validator", () => {
       };
       await store.write(faction);
 
-      const char: Character = {
+      const char: BaseEntity = {
         id: "vex",
         type: "character",
         name: "Vex",
@@ -142,7 +142,7 @@ describe("Validator", () => {
     });
 
     it("reports broken foreign key", async () => {
-      const char: Character = {
+      const char: BaseEntity = {
         id: "orphan",
         type: "character",
         name: "Orphan",
@@ -162,7 +162,7 @@ describe("Validator", () => {
     });
 
     it("reports broken relation target", async () => {
-      const char: Character = {
+      const char: BaseEntity = {
         id: "bad-rel",
         type: "character",
         name: "Bad Rel",
@@ -183,7 +183,7 @@ describe("Validator", () => {
     });
 
     it("validateAll checks both schema and integrity", async () => {
-      const char: Character = {
+      const char: BaseEntity = {
         id: "mixed",
         type: "character",
         name: "Mixed Issues",

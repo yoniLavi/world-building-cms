@@ -4,20 +4,19 @@
  * Uses ajv for JSON Schema validation and custom logic for
  * referential integrity (every foreign-key id must point to
  * an existing entity file).
+ *
+ * Supports both built-in and custom entity types — schemas are
+ * passed in at construction time (generated from the WorldConfig).
  */
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const Ajv = require("ajv") as typeof import("ajv").default;
 const addFormats = require("ajv-formats") as typeof import("ajv-formats").default;
 
 import { ENTITY_SCHEMAS } from "../schemas/json-schemas.js";
-import {
-  type Entity,
-  type EntityType,
-  ENTITY_TYPES,
-} from "../schemas/types.js";
+import type { BaseEntity } from "../schemas/types.js";
+import { type TypeDef, BUILT_IN_TYPE_DEFS } from "../config.js";
 import type { FileStore } from "../store/file-store.js";
 
 // ---------------------------------------------------------------------------
@@ -42,13 +41,25 @@ export interface ValidationResult {
 
 export class Validator {
   private ajv: InstanceType<typeof Ajv>;
+  private registeredTypes: Set<string>;
+  private typeRegistry: Record<string, TypeDef>;
 
-  constructor() {
+  /**
+   * @param schemas — map of typeName → JSON Schema. Defaults to built-in schemas.
+   * @param typeRegistry — map of typeName → TypeDef, used for FK checking.
+   */
+  constructor(
+    schemas?: Record<string, object>,
+    typeRegistry?: Record<string, TypeDef>,
+  ) {
     this.ajv = new Ajv({ allErrors: true });
     addFormats(this.ajv);
+    this.typeRegistry = typeRegistry ?? BUILT_IN_TYPE_DEFS;
 
-    // Register all entity schemas
-    for (const [type, schema] of Object.entries(ENTITY_SCHEMAS)) {
+    const schemaMap = schemas ?? ENTITY_SCHEMAS;
+    this.registeredTypes = new Set(Object.keys(schemaMap));
+
+    for (const [type, schema] of Object.entries(schemaMap)) {
       this.ajv.addSchema(schema, type);
     }
   }
@@ -61,7 +72,7 @@ export class Validator {
     const obj = entity as Record<string, unknown>;
     const type = obj?.type as string | undefined;
 
-    if (!type || !ENTITY_TYPES.includes(type as EntityType)) {
+    if (!type || !this.registeredTypes.has(type)) {
       return {
         valid: false,
         errors: [
@@ -83,12 +94,14 @@ export class Validator {
     const valid = validate(entity) as boolean;
     if (valid) return { valid: true, errors: [] };
 
-    const errors: ValidationError[] = (validate.errors ?? []).map((err: { instancePath?: string; message?: string }) => ({
-      entityId: obj.id as string | undefined,
-      entityType: type,
-      field: err.instancePath || undefined,
-      message: `${err.instancePath || "root"}: ${err.message}`,
-    }));
+    const errors: ValidationError[] = (validate.errors ?? []).map(
+      (err: { instancePath?: string; message?: string }) => ({
+        entityId: obj.id as string | undefined,
+        entityType: type,
+        field: err.instancePath || undefined,
+        message: `${err.instancePath || "root"}: ${err.message}`,
+      }),
+    );
 
     return { valid: false, errors };
   }
@@ -119,8 +132,8 @@ export class Validator {
         }
       }
 
-      // Check type-specific foreign keys
-      const fkErrors = this.checkForeignKeys(entity, idSet);
+      // Check reference fields (from type registry)
+      const fkErrors = this.checkReferenceFields(entity, idSet);
       errors.push(...fkErrors);
     }
 
@@ -154,49 +167,46 @@ export class Validator {
   }
 
   // -----------------------------------------------------------------------
-  // Foreign key checks per entity type
+  // Reference field checks — config-driven (works for all types)
   // -----------------------------------------------------------------------
 
-  private checkForeignKeys(entity: Entity, idSet: Set<string>): ValidationError[] {
+  private checkReferenceFields(
+    entity: BaseEntity,
+    idSet: Set<string>,
+  ): ValidationError[] {
     const errors: ValidationError[] = [];
-    const check = (field: string, value: string | undefined) => {
-      if (value && !idSet.has(value)) {
+    const typeDef = this.typeRegistry[entity.type];
+    if (!typeDef?.fields) return errors;
+
+    for (const [fieldName, fieldDef] of Object.entries(typeDef.fields)) {
+      if (!fieldDef.reference) continue;
+
+      const value = entity[fieldName];
+
+      // Array of references (e.g. participants)
+      if (fieldDef.array && Array.isArray(value)) {
+        for (const ref of value) {
+          if (typeof ref === "string" && !idSet.has(ref)) {
+            errors.push({
+              entityId: entity.id,
+              entityType: entity.type,
+              field: fieldName,
+              message: `${fieldName} "${ref}" does not reference an existing entity`,
+            });
+          }
+        }
+        continue;
+      }
+
+      // Scalar reference
+      if (typeof value === "string" && !idSet.has(value)) {
         errors.push({
           entityId: entity.id,
           entityType: entity.type,
-          field,
-          message: `${field} "${value}" does not reference an existing entity`,
+          field: fieldName,
+          message: `${fieldName} "${value}" does not reference an existing entity`,
         });
       }
-    };
-
-    switch (entity.type) {
-      case "character":
-        check("faction_id", entity.faction_id);
-        check("location_id", entity.location_id);
-        break;
-      case "location":
-        check("parent_location_id", entity.parent_location_id);
-        break;
-      case "faction":
-        check("leader_id", entity.leader_id);
-        check("headquarters_id", entity.headquarters_id);
-        break;
-      case "event":
-        check("location_id", entity.location_id);
-        if (entity.participants) {
-          for (const pid of entity.participants) {
-            check("participants", pid);
-          }
-        }
-        break;
-      case "item":
-        check("owner_id", entity.owner_id);
-        check("location_id", entity.location_id);
-        break;
-      case "lore":
-        // No foreign keys beyond relations
-        break;
     }
 
     return errors;

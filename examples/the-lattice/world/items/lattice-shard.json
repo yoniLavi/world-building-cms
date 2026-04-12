@@ -1,0 +1,29 @@
+{
+  "tags": [
+    "artifact",
+    "anomalous",
+    "unique"
+  ],
+  "relations": [
+    {
+      "target_id": "the-drift",
+      "target_type": "reality",
+      "relation": "recovered_from"
+    },
+    {
+      "target_id": "dr-yuen",
+      "target_type": "character",
+      "relation": "studied_by"
+    }
+  ],
+  "metadata": {},
+  "name": "Lattice Shard",
+  "body": "A fragment of the Lattice's crystalline structure, recovered from the edge of the Drift. Lattice Shards should not exist — the Lattice is not a material that can be broken off and carried. Yet the Shard is real, tangible, and exhibits properties that violate the physics of every reality it has been studied in. In Prime, it has negative mass. In Verdance, it absorbs wellspring magic without limit. In Machina, it computes — solving mathematical problems projected onto its surface, including problems that should be provably unsolvable. Dr. Yuen considers it the strongest evidence for her 'engineered Lattice' theory. It is kept in a containment field at the Nexus.",
+  "item_type": "anomalous material",
+  "rarity": "unique",
+  "location_id": "the-nexus",
+  "id": "lattice-shard",
+  "type": "item",
+  "created_at": "2026-04-12T11:26:42.267Z",
+  "updated_at": "2026-04-12T11:26:42.267Z"
+}

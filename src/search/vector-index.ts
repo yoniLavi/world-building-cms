@@ -12,7 +12,7 @@
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import type { Entity } from "../schemas/types.js";
+import type { BaseEntity } from "../schemas/types.js";
 import type { FileStore } from "../store/file-store.js";
 import { type Embedder, HashingEmbedder } from "./embedder.js";
 
@@ -24,7 +24,6 @@ interface IndexEntry {
   id: string;
   type: string;
   name: string;
-  /** Concatenated text that was embedded */
   text: string;
   vector: number[];
 }
@@ -37,7 +36,7 @@ export interface SearchResult {
   id: string;
   type: string;
   name: string;
-  score: number; // cosine similarity, higher = more relevant
+  score: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -58,10 +57,6 @@ export class VectorIndex {
   // Build / rebuild
   // -----------------------------------------------------------------------
 
-  /**
-   * Rebuild the entire index from the flat file store.
-   * This is the equivalent of `make reindex`.
-   */
   async reindex(store: FileStore): Promise<number> {
     const entities = await store.listAll();
     this.entries = [];
@@ -83,10 +78,7 @@ export class VectorIndex {
     return this.entries.length;
   }
 
-  /**
-   * Add or update a single entity in the index (incremental).
-   */
-  async upsert(entity: Entity): Promise<void> {
+  async upsert(entity: BaseEntity): Promise<void> {
     const text = entityToText(entity);
     const vector = await this.embedder.embed(text);
 
@@ -108,9 +100,6 @@ export class VectorIndex {
     await this.save();
   }
 
-  /**
-   * Remove an entity from the index.
-   */
   async remove(id: string): Promise<void> {
     this.entries = this.entries.filter((e) => e.id !== id);
     await this.save();
@@ -120,9 +109,6 @@ export class VectorIndex {
   // Search
   // -----------------------------------------------------------------------
 
-  /**
-   * Semantic search: embed the query and return top-k most similar entities.
-   */
   async search(
     queryText: string,
     opts: { topK?: number; type?: string } = {},
@@ -179,44 +165,29 @@ export class VectorIndex {
 // Helpers
 // ---------------------------------------------------------------------------
 
-/** Concatenate an entity's searchable text fields. */
-function entityToText(entity: Entity): string {
+/**
+ * Concatenate an entity's searchable text fields.
+ * Works for any entity type — pulls string values from all fields.
+ */
+function entityToText(entity: BaseEntity): string {
   const parts = [entity.name, entity.body];
 
-  // Add tags
   if (entity.tags.length > 0) {
     parts.push(entity.tags.join(" "));
   }
 
-  // Add type-specific fields
-  const extra: string[] = [];
-  switch (entity.type) {
-    case "character":
-      if (entity.title) extra.push(entity.title);
-      if (entity.species) extra.push(entity.species);
-      break;
-    case "location":
-      if (entity.region) extra.push(entity.region);
-      if (entity.climate) extra.push(entity.climate);
-      break;
-    case "faction":
-      if (entity.motto) extra.push(entity.motto);
-      if (entity.alignment) extra.push(entity.alignment);
-      break;
-    case "event":
-      if (entity.outcome) extra.push(entity.outcome);
-      break;
-    case "item":
-      if (entity.item_type) extra.push(entity.item_type);
-      if (entity.rarity) extra.push(entity.rarity);
-      break;
-    case "lore":
-      if (entity.category) extra.push(entity.category);
-      if (entity.era) extra.push(entity.era);
-      break;
+  // Pull in all string-valued custom fields (beyond the base fields)
+  const baseKeys = new Set([
+    "id", "type", "name", "tags", "body", "relations",
+    "metadata", "created_at", "updated_at",
+  ]);
+  for (const [key, value] of Object.entries(entity)) {
+    if (baseKeys.has(key)) continue;
+    if (typeof value === "string" && value.length > 0) {
+      parts.push(value);
+    }
   }
 
-  parts.push(...extra);
   return parts.filter(Boolean).join(" ");
 }
 

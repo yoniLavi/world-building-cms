@@ -7,24 +7,30 @@
  * - VectorIndex (semantic search)
  * - Validator (schema + referential integrity)
  *
+ * Supports custom entity types via WorldConfig — define your own types
+ * with custom fields, or use the built-in defaults, or mix both.
+ *
  * Typical lifecycle:
  *   const engine = new WorldEngine({ worldDir: "world" });
  *   await engine.open();
- *   // ... use engine ...
+ *   await engine.create("character", { name: "Elara", body: "A mage." });
  *   engine.close();
  */
 
-import { join } from "node:path";
-import type {
-  Entity,
-  EntityType,
-  EntityTypeMap,
-} from "./schemas/types.js";
+import type { BaseEntity, EntityInput } from "./schemas/types.js";
 import { FileStore } from "./store/file-store.js";
 import { DuckDBLayer, type QueryResult } from "./db/duckdb-layer.js";
 import { VectorIndex, type SearchResult } from "./search/vector-index.js";
 import type { Embedder } from "./search/embedder.js";
 import { Validator, type ValidationResult } from "./validation/validator.js";
+import {
+  type WorldConfig,
+  type TypeDef,
+  resolveTypeRegistry,
+  generateAllSchemas,
+  loadWorldConfig,
+  DEFAULT_CONFIG,
+} from "./config.js";
 
 // ---------------------------------------------------------------------------
 // Options
@@ -37,6 +43,8 @@ export interface WorldEngineOptions {
   indexDir?: string;
   /** Custom embedder for semantic search (default: HashingEmbedder) */
   embedder?: Embedder;
+  /** World configuration with custom entity types */
+  config?: WorldConfig;
 }
 
 // ---------------------------------------------------------------------------
@@ -47,59 +55,87 @@ export class WorldEngine {
   readonly db: DuckDBLayer;
   readonly store: FileStore;
   readonly search: VectorIndex;
+  readonly config: WorldConfig;
+  readonly types: Record<string, TypeDef>;
   private readonly validator: Validator;
 
   constructor(opts: WorldEngineOptions = {}) {
     const worldDir = opts.worldDir ?? "world";
     const indexDir = opts.indexDir ?? ".worldindex";
 
-    this.store = new FileStore({ worldDir });
-    this.db = new DuckDBLayer(this.store);
+    this.config = opts.config ?? DEFAULT_CONFIG;
+    this.types = resolveTypeRegistry(this.config);
+    const schemas = generateAllSchemas(this.types);
+
+    this.store = new FileStore({ worldDir, types: this.types });
+    this.validator = new Validator(schemas, this.types);
+    this.db = new DuckDBLayer(this.store, this.validator);
     this.search = new VectorIndex(indexDir, opts.embedder);
-    this.validator = new Validator();
+  }
+
+  /**
+   * Create a WorldEngine by loading a world.config.json file.
+   *
+   * Example:
+   *   const engine = await WorldEngine.fromConfig("./world.config.json");
+   *   await engine.open();
+   */
+  static async fromConfig(
+    configPath: string,
+    opts: Omit<WorldEngineOptions, "config"> = {},
+  ): Promise<WorldEngine> {
+    const config = await loadWorldConfig(configPath);
+    return new WorldEngine({ ...opts, config });
+  }
+
+  /** Names of all registered entity types. */
+  get typeNames(): string[] {
+    return Object.keys(this.types);
   }
 
   // -----------------------------------------------------------------------
   // Lifecycle
   // -----------------------------------------------------------------------
 
-  /** Open the engine: initialize DuckDB, create directories, load index. */
   async open(): Promise<void> {
     await this.db.open();
     await this.search.load();
   }
 
-  /** Close the engine: shut down DuckDB. */
   close(): void {
     this.db.close();
   }
 
   // -----------------------------------------------------------------------
-  // CRUD — delegated to DuckDBLayer with search index updates
+  // CRUD — ergonomic interface with sensible defaults
   // -----------------------------------------------------------------------
 
   /**
-   * Create a new entity.
+   * Create a new entity. Only `name` and `body` are required — everything
+   * else has sensible defaults.
+   *
+   * Example:
+   *   await engine.create("character", {
+   *     name: "Elara Voss",
+   *     body: "A wandering mage from the Northern Reaches.",
+   *     tags: ["mage"],
+   *     species: "human",
+   *   });
    */
-  async create<T extends EntityType>(
-    type: T,
-    data: Omit<EntityTypeMap[T], "id" | "type" | "created_at" | "updated_at"> & {
-      id?: string;
-    },
-  ): Promise<EntityTypeMap[T]> {
+  async create(type: string, data: EntityInput): Promise<BaseEntity> {
     const entity = await this.db.create(type, data);
     await this.search.upsert(entity);
     return entity;
   }
 
   /**
-   * Update an existing entity.
+   * Update an existing entity. Pass only the fields to change.
    */
-  async update<T extends EntityType>(
-    type: T,
+  async update(
+    type: string,
     id: string,
-    updates: Partial<Omit<EntityTypeMap[T], "id" | "type" | "created_at">>,
-  ): Promise<EntityTypeMap[T]> {
+    updates: Record<string, unknown>,
+  ): Promise<BaseEntity> {
     const entity = await this.db.update(type, id, updates);
     await this.search.upsert(entity);
     return entity;
@@ -108,7 +144,7 @@ export class WorldEngine {
   /**
    * Delete an entity.
    */
-  async delete(type: EntityType, id: string): Promise<boolean> {
+  async delete(type: string, id: string): Promise<boolean> {
     const deleted = await this.db.delete(type, id);
     if (deleted) await this.search.remove(id);
     return deleted;
@@ -117,10 +153,7 @@ export class WorldEngine {
   /**
    * Get a single entity by type and id.
    */
-  async get<T extends EntityType>(
-    type: T,
-    id: string,
-  ): Promise<EntityTypeMap[T] | null> {
+  async get(type: string, id: string): Promise<BaseEntity | null> {
     return this.db.getById(type, id);
   }
 
@@ -128,36 +161,25 @@ export class WorldEngine {
   // Queries
   // -----------------------------------------------------------------------
 
-  /**
-   * List all entities of a type.
-   */
-  async list<T extends EntityType>(type: T): Promise<EntityTypeMap[T][]> {
+  /** List all entities of a type. */
+  async list(type: string): Promise<BaseEntity[]> {
     return this.db.queryByType(type);
   }
 
-  /**
-   * Query with a SQL WHERE clause.
-   */
-  async queryWhere<T extends EntityType>(
-    type: T,
-    where: string,
-  ): Promise<EntityTypeMap[T][]> {
+  /** Query with a SQL WHERE clause. */
+  async queryWhere(type: string, where: string): Promise<BaseEntity[]> {
     return this.db.queryWhere(type, where);
   }
 
-  /**
-   * Execute arbitrary SQL against the world data.
-   */
+  /** Execute arbitrary SQL against the world data. */
   async sql<T = Record<string, unknown>>(query: string): Promise<QueryResult<T>> {
     return this.db.query<T>(query);
   }
 
-  /**
-   * Semantic search across entity bodies and metadata.
-   */
+  /** Semantic search across entity bodies and metadata. */
   async semanticSearch(
     query: string,
-    opts?: { topK?: number; type?: EntityType },
+    opts?: { topK?: number; type?: string },
   ): Promise<SearchResult[]> {
     return this.search.search(query, opts);
   }
@@ -166,16 +188,12 @@ export class WorldEngine {
   // Validation
   // -----------------------------------------------------------------------
 
-  /**
-   * Run full validation: schema + referential integrity.
-   */
+  /** Run full validation: schema + referential integrity. */
   async validate(): Promise<ValidationResult> {
     return this.db.validate();
   }
 
-  /**
-   * Rebuild the semantic search index from scratch.
-   */
+  /** Rebuild the semantic search index from scratch. */
   async reindex(): Promise<number> {
     return this.search.reindex(this.store);
   }

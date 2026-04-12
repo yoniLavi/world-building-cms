@@ -3,7 +3,6 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { WorldEngine } from "./engine.js";
-import type { Character, Faction, Location } from "./schemas/types.js";
 
 describe("WorldEngine", () => {
   let engine: WorldEngine;
@@ -31,10 +30,8 @@ describe("WorldEngine", () => {
     it("creates a character and retrieves it by id", async () => {
       const char = await engine.create("character", {
         name: "Elara Voss",
-        tags: ["mage", "protagonist"],
         body: "A wandering mage from the Northern Reaches.",
-        relations: [],
-        metadata: {},
+        tags: ["mage", "protagonist"],
         species: "human",
         status: "alive",
       });
@@ -52,10 +49,8 @@ describe("WorldEngine", () => {
     it("creates a location", async () => {
       const loc = await engine.create("location", {
         name: "Ashenvale",
-        tags: ["forest", "elven"],
         body: "A vast ancient forest in the western reaches.",
-        relations: [],
-        metadata: {},
+        tags: ["forest", "elven"],
         region: "Western Reaches",
         climate: "temperate",
         population: 12000,
@@ -69,10 +64,8 @@ describe("WorldEngine", () => {
     it("creates a faction", async () => {
       const faction = await engine.create("faction", {
         name: "Iron Compact",
-        tags: ["military", "alliance"],
         body: "A military alliance of northern kingdoms.",
-        relations: [],
-        metadata: {},
+        tags: ["military", "alliance"],
         motto: "Strength in unity",
         alignment: "lawful neutral",
       });
@@ -84,10 +77,8 @@ describe("WorldEngine", () => {
     it("creates an event", async () => {
       const event = await engine.create("event", {
         name: "Battle of Ashenvale",
-        tags: ["battle", "war"],
         body: "A decisive battle that shaped the region's future.",
-        relations: [],
-        metadata: {},
+        tags: ["battle", "war"],
         date_in_world: "Year 1042, Third Age",
         outcome: "Pyrrhic victory for the Iron Compact",
       });
@@ -99,10 +90,8 @@ describe("WorldEngine", () => {
     it("creates an item", async () => {
       const item = await engine.create("item", {
         name: "Ember Crown",
-        tags: ["artifact", "crown"],
         body: "A crown forged in dragonfire, said to grant dominion over flame.",
-        relations: [],
-        metadata: {},
+        tags: ["artifact", "crown"],
         item_type: "artifact",
         rarity: "legendary",
       });
@@ -114,10 +103,8 @@ describe("WorldEngine", () => {
     it("creates a lore entry", async () => {
       const lore = await engine.create("lore", {
         name: "The Weave",
-        tags: ["magic"],
         body: "The fundamental fabric of magical energy permeating the world.",
-        relations: [],
-        metadata: {},
+        tags: ["magic"],
         category: "magic_system",
         scope: "global",
       });
@@ -126,14 +113,22 @@ describe("WorldEngine", () => {
       expect(lore.category).toBe("magic_system");
     });
 
+    it("defaults tags, relations, and metadata to empty", async () => {
+      const char = await engine.create("character", {
+        name: "Minimal",
+        body: "Just a name and body.",
+      });
+
+      expect(char.tags).toEqual([]);
+      expect(char.relations).toEqual([]);
+      expect(char.metadata).toEqual({});
+    });
+
     it("supports custom id", async () => {
       const char = await engine.create("character", {
         id: "custom-id-123",
         name: "Test Character",
-        tags: [],
         body: "A test.",
-        relations: [],
-        metadata: {},
       });
 
       expect(char.id).toBe("custom-id-123");
@@ -142,19 +137,13 @@ describe("WorldEngine", () => {
     it("rejects duplicate ids", async () => {
       await engine.create("character", {
         name: "Elara Voss",
-        tags: [],
         body: "First",
-        relations: [],
-        metadata: {},
       });
 
       await expect(
         engine.create("character", {
           name: "Elara Voss",
-          tags: [],
           body: "Duplicate",
-          relations: [],
-          metadata: {},
         }),
       ).rejects.toThrow("already exists");
     });
@@ -168,10 +157,8 @@ describe("WorldEngine", () => {
     it("updates a character's fields", async () => {
       await engine.create("character", {
         name: "King Aldric",
-        tags: ["royalty"],
         body: "The aging king of the Northern Reaches.",
-        relations: [],
-        metadata: {},
+        tags: ["royalty"],
         status: "alive",
       });
 
@@ -181,7 +168,7 @@ describe("WorldEngine", () => {
       });
 
       expect(updated.status).toBe("dead");
-      expect(updated.name).toBe("King Aldric"); // unchanged
+      expect(updated.name).toBe("King Aldric");
       expect(updated.updated_at).not.toBe(updated.created_at);
     });
 
@@ -200,10 +187,7 @@ describe("WorldEngine", () => {
     it("deletes an entity", async () => {
       await engine.create("character", {
         name: "Doomed NPC",
-        tags: [],
         body: "Brief existence.",
-        relations: [],
-        metadata: {},
       });
 
       const deleted = await engine.delete("character", "doomed-npc");
@@ -227,48 +211,38 @@ describe("WorldEngine", () => {
     beforeEach(async () => {
       await engine.create("faction", {
         name: "Iron Compact",
-        tags: ["military"],
         body: "A military alliance.",
-        relations: [],
-        metadata: {},
+        tags: ["military"],
         alignment: "lawful neutral",
       });
 
       await engine.create("faction", {
         name: "Shadow Guild",
-        tags: ["criminal"],
         body: "An underground network of thieves and spies.",
-        relations: [],
-        metadata: {},
+        tags: ["criminal"],
         alignment: "chaotic evil",
       });
 
       await engine.create("character", {
         name: "Commander Vex",
-        tags: ["military", "leader"],
         body: "A battle-hardened commander of the Iron Compact.",
-        relations: [],
-        metadata: {},
+        tags: ["military", "leader"],
         faction_id: "iron-compact",
         status: "alive",
       });
 
       await engine.create("character", {
         name: "Silken",
-        tags: ["rogue", "spy"],
         body: "Master of disguise and infiltration.",
-        relations: [],
-        metadata: {},
+        tags: ["rogue", "spy"],
         faction_id: "shadow-guild",
         status: "alive",
       });
 
       await engine.create("location", {
         name: "Ashenvale",
-        tags: ["forest"],
         body: "Ancient forest.",
-        relations: [],
-        metadata: {},
+        tags: ["forest"],
         region: "west",
       });
     });
@@ -305,15 +279,11 @@ describe("WorldEngine", () => {
     it("validates a world with valid references", async () => {
       await engine.create("faction", {
         name: "Iron Compact",
-        tags: [],
         body: "A faction.",
-        relations: [],
-        metadata: {},
       });
 
       await engine.create("character", {
         name: "Commander Vex",
-        tags: [],
         body: "A commander.",
         relations: [
           {
@@ -322,7 +292,6 @@ describe("WorldEngine", () => {
             relation: "member_of",
           },
         ],
-        metadata: {},
         faction_id: "iron-compact",
       });
 
@@ -334,10 +303,7 @@ describe("WorldEngine", () => {
     it("catches broken foreign key references", async () => {
       await engine.create("character", {
         name: "Orphan",
-        tags: [],
         body: "Has a broken reference.",
-        relations: [],
-        metadata: {},
         faction_id: "nonexistent-faction",
       });
 
@@ -350,7 +316,6 @@ describe("WorldEngine", () => {
     it("catches broken relation targets", async () => {
       await engine.create("character", {
         name: "Broken Relations",
-        tags: [],
         body: "Has a broken relation.",
         relations: [
           {
@@ -359,7 +324,6 @@ describe("WorldEngine", () => {
             relation: "enemy_of",
           },
         ],
-        metadata: {},
       });
 
       const result = await engine.validate();
@@ -371,10 +335,7 @@ describe("WorldEngine", () => {
       await expect(
         engine.create("character", {
           name: "", // empty name should fail minLength
-          tags: [],
           body: "test",
-          relations: [],
-          metadata: {},
         }),
       ).rejects.toThrow("Schema validation failed");
     });
@@ -388,26 +349,20 @@ describe("WorldEngine", () => {
     it("finds entities by semantic similarity", async () => {
       await engine.create("character", {
         name: "Elara Voss",
-        tags: ["mage", "protagonist"],
         body: "A powerful mage who studied the arcane arts in the Tower of Winds. She specializes in elemental magic and fire spells.",
-        relations: [],
-        metadata: {},
+        tags: ["mage", "protagonist"],
       });
 
       await engine.create("character", {
         name: "Brok Ironhand",
-        tags: ["warrior", "blacksmith"],
         body: "A dwarven blacksmith who forges legendary weapons. Known for his mastery of metallurgy and combat.",
-        relations: [],
-        metadata: {},
+        tags: ["warrior", "blacksmith"],
       });
 
       await engine.create("location", {
         name: "Tower of Winds",
-        tags: ["magic", "academy"],
         body: "An ancient tower where mages study the arcane arts and practice elemental magic.",
-        relations: [],
-        metadata: {},
+        tags: ["magic", "academy"],
       });
 
       await engine.reindex();
@@ -415,7 +370,6 @@ describe("WorldEngine", () => {
       const results = await engine.semanticSearch("arcane magic elemental spells");
       expect(results.length).toBeGreaterThan(0);
 
-      // The mage and the tower should rank higher than the blacksmith
       const mageIdx = results.findIndex((r) => r.id === "elara-voss");
       const towerIdx = results.findIndex((r) => r.id === "tower-of-winds");
       const smithIdx = results.findIndex((r) => r.id === "brok-ironhand");
@@ -427,18 +381,14 @@ describe("WorldEngine", () => {
     it("filters by entity type", async () => {
       await engine.create("character", {
         name: "Fire Mage",
-        tags: ["mage"],
         body: "A mage who controls fire.",
-        relations: [],
-        metadata: {},
+        tags: ["mage"],
       });
 
       await engine.create("location", {
         name: "Fire Temple",
-        tags: ["temple"],
         body: "A temple dedicated to fire magic.",
-        relations: [],
-        metadata: {},
+        tags: ["temple"],
       });
 
       await engine.reindex();
@@ -447,6 +397,145 @@ describe("WorldEngine", () => {
         type: "character",
       });
       expect(results.every((r) => r.type === "character")).toBe(true);
+    });
+  });
+
+  // -----------------------------------------------------------------------
+  // Custom entity types
+  // -----------------------------------------------------------------------
+
+  describe("custom types", () => {
+    let customEngine: WorldEngine;
+
+    beforeEach(async () => {
+      customEngine = new WorldEngine({
+        worldDir: join(tempDir, "custom-world"),
+        indexDir: join(tempDir, ".custom-index"),
+        config: {
+          name: "Sci-Fi Universe",
+          types: {
+            planet: {
+              plural: "planets",
+              fields: {
+                system: { type: "string" },
+                classification: { type: "string", enum: ["terrestrial", "gas_giant", "ice_world"] },
+                population: { type: "integer", minimum: 0 },
+              },
+            },
+            species: {
+              plural: "species",
+              fields: {
+                homeworld_id: { type: "string", reference: true },
+                intelligence: { type: "string" },
+                lifespan: { type: "integer" },
+              },
+            },
+          },
+        },
+      });
+      await customEngine.open();
+    });
+
+    afterEach(() => {
+      customEngine.close();
+    });
+
+    it("registers custom types alongside built-ins", () => {
+      expect(customEngine.typeNames).toContain("character");
+      expect(customEngine.typeNames).toContain("planet");
+      expect(customEngine.typeNames).toContain("species");
+    });
+
+    it("creates and queries custom type entities", async () => {
+      const planet = await customEngine.create("planet", {
+        name: "Kepler-442b",
+        body: "A rocky super-Earth in the habitable zone of its star.",
+        tags: ["habitable"],
+        system: "Kepler-442",
+        classification: "terrestrial",
+        population: 0,
+      });
+
+      expect(planet.id).toBe("kepler-442b");
+      expect(planet.type).toBe("planet");
+      expect(planet.system).toBe("Kepler-442");
+
+      const planets = await customEngine.list("planet");
+      expect(planets).toHaveLength(1);
+    });
+
+    it("validates custom type schemas", async () => {
+      await expect(
+        customEngine.create("planet", {
+          name: "Bad Planet",
+          body: "Invalid classification",
+          classification: "plasma", // not in enum
+        }),
+      ).rejects.toThrow("Schema validation failed");
+    });
+
+    it("checks referential integrity for custom FK fields", async () => {
+      await customEngine.create("species", {
+        name: "Aelori",
+        body: "A telepathic species from a now-destroyed world.",
+        homeworld_id: "nonexistent-planet",
+      });
+
+      const result = await customEngine.validate();
+      expect(result.valid).toBe(false);
+      expect(result.errors[0].message).toContain("nonexistent-planet");
+    });
+
+    it("validates custom types with valid cross-references", async () => {
+      await customEngine.create("planet", {
+        name: "Aelor Prime",
+        body: "Homeworld of the Aelori.",
+        system: "Aelor",
+        classification: "terrestrial",
+      });
+
+      await customEngine.create("species", {
+        name: "Aelori",
+        body: "A telepathic species.",
+        homeworld_id: "aelor-prime",
+      });
+
+      const result = await customEngine.validate();
+      expect(result.valid).toBe(true);
+    });
+
+    it("can exclude built-in types", async () => {
+      const minimalEngine = new WorldEngine({
+        worldDir: join(tempDir, "minimal-world"),
+        indexDir: join(tempDir, ".minimal-index"),
+        config: {
+          name: "Minimal",
+          builtInTypes: false,
+          types: {
+            note: {
+              plural: "notes",
+              fields: {
+                priority: { type: "string", enum: ["low", "medium", "high"] },
+              },
+            },
+          },
+        },
+      });
+      await minimalEngine.open();
+
+      expect(minimalEngine.typeNames).toEqual(["note"]);
+      expect(minimalEngine.typeNames).not.toContain("character");
+
+      await minimalEngine.create("note", {
+        name: "First Note",
+        body: "This is a note.",
+        priority: "high",
+      });
+
+      const notes = await minimalEngine.list("note");
+      expect(notes).toHaveLength(1);
+
+      minimalEngine.close();
     });
   });
 });

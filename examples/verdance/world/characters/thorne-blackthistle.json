@@ -1,0 +1,32 @@
+{
+  "tags": [
+    "merchant",
+    "leader",
+    "pragmatist",
+    "human"
+  ],
+  "relations": [
+    {
+      "target_id": "the-harvesters-compact",
+      "target_type": "faction",
+      "relation": "leads"
+    },
+    {
+      "target_id": "lirien-ashvale",
+      "target_type": "character",
+      "relation": "rival_of"
+    }
+  ],
+  "metadata": {},
+  "name": "Thorne Blackthistle",
+  "body": "A former soldier turned merchant lord who united the scattered essence traders into the Harvesters' Compact. Thorne grew up in a village that died when its wellspring failed — he watched his family wither alongside the land. This left him with a burning conviction that magic should not be locked away by monks while people suffer. He is ruthless in business, genuinely believes he is helping people, and is completely unwilling to consider that his extraction methods might be making the problem worse. He keeps a vial of dead wellspring water around his neck as a reminder.",
+  "species": "human",
+  "status": "alive",
+  "title": "Compact-Marshal",
+  "faction_id": "the-harvesters-compact",
+  "location_id": "dusthaven",
+  "id": "thorne-blackthistle",
+  "type": "character",
+  "created_at": "2026-04-12T11:26:22.622Z",
+  "updated_at": "2026-04-12T11:26:22.622Z"
+}

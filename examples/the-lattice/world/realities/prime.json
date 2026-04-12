@@ -1,0 +1,20 @@
+{
+  "tags": [
+    "baseline",
+    "mundane",
+    "hub"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "Prime",
+  "body": "The baseline reality — what its inhabitants simply call 'the universe.' Physics operates as expected: entropy increases, light speed is constant, consciousness emerges from matter. Prime is notable for having no native awareness of the Lattice; its inhabitants discovered it through mathematics before they could perceive it. The Cartographers consider Prime important not for what it contains but for what it lacks — it is one of the few realities with no ambient magical or psionic field, which makes it an ideal neutral meeting ground.",
+  "designation": "R-001",
+  "physical_laws": "Standard model physics. No ambient magical or psionic fields.",
+  "stability": "stable",
+  "dominant_life": "carbon-based biological (humans)",
+  "lattice_depth": 0,
+  "id": "prime",
+  "type": "reality",
+  "created_at": "2026-04-12T11:26:42.187Z",
+  "updated_at": "2026-04-12T11:26:42.187Z"
+}

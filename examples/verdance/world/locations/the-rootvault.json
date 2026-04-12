@@ -1,0 +1,17 @@
+{
+  "tags": [
+    "underground",
+    "sacred",
+    "archive"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "The Rootvault",
+  "body": "A vast underground network of tunnels beneath the Greenveil Forest, where the wellspring's power is strongest. The Keepers' most sacred archives are kept here, carved into walls of living crystal. The deeper chambers have not been opened in centuries — the wards require a concentration of magic that no living Keeper can produce alone.",
+  "region": "Greenveil Heartland",
+  "parent_location_id": "the-emerald-spire",
+  "id": "the-rootvault",
+  "type": "location",
+  "created_at": "2026-04-12T11:26:22.602Z",
+  "updated_at": "2026-04-12T11:26:22.602Z"
+}

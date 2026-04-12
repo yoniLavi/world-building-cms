@@ -1,0 +1,19 @@
+{
+  "tags": [
+    "explorers",
+    "scientists",
+    "neutral"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "The Cartographers Guild",
+  "body": "An inter-reality organization dedicated to mapping and understanding the Lattice. Founded in Prime two centuries ago (Lattice Standard Time) when the first Walker successfully transited to another reality and returned. The Guild maintains the Nexus as neutral territory, trains and certifies Walkers, and enforces a strict non-interference policy regarding realities that are unaware of the Lattice. They are scientists first, explorers second, and politicians reluctantly. Their greatest ongoing project is the Complete Map — an attempt to catalog every reality accessible through the Lattice. Current estimated progress: 0.003%.",
+  "motto": "Every path is a question. Every crossing is an answer.",
+  "leader_id": "kael-7",
+  "headquarters_id": "the-nexus",
+  "alignment": "neutral good",
+  "id": "the-cartographers-guild",
+  "type": "faction",
+  "created_at": "2026-04-12T11:26:42.234Z",
+  "updated_at": "2026-04-12T11:26:42.234Z"
+}

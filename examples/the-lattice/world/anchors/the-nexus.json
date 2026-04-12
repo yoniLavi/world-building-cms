@@ -1,0 +1,36 @@
+{
+  "tags": [
+    "hub",
+    "headquarters",
+    "unique"
+  ],
+  "relations": [
+    {
+      "target_id": "prime",
+      "target_type": "reality",
+      "relation": "connects_to"
+    },
+    {
+      "target_id": "verdance",
+      "target_type": "reality",
+      "relation": "connects_to"
+    },
+    {
+      "target_id": "machina",
+      "target_type": "reality",
+      "relation": "connects_to"
+    }
+  ],
+  "metadata": {},
+  "name": "The Nexus",
+  "body": "A unique formation where five anchor points converge in a single location within the Lattice itself — not inside any reality but in the crystalline structure between them. The Nexus manifests as a vast, cathedral-like space of translucent crystal, with five corridors leading to Prime, Verdance, Machina, and two unmapped realities (designated R-203 and R-510). The Cartographers have established their primary headquarters here. The Nexus is the only known location where beings from multiple realities can meet on neutral ground without any of them experiencing physical law conflicts.",
+  "origin_reality_id": "prime",
+  "destination_reality_id": "machina",
+  "status": "active",
+  "traversal_risk": "moderate",
+  "discovery_date": "Lattice Standard Year 2790",
+  "id": "the-nexus",
+  "type": "anchor",
+  "created_at": "2026-04-12T11:26:42.216Z",
+  "updated_at": "2026-04-12T11:26:42.216Z"
+}

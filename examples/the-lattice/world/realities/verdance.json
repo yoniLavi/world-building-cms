@@ -1,0 +1,20 @@
+{
+  "tags": [
+    "magical",
+    "endangered",
+    "strategic"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "Verdance",
+  "body": "A reality suffused with liquid magical energy that rises from subterranean wellsprings. The Lattice connection to Verdance was discovered by Walker Kael-7 during a routine survey and initially classified as a curiosity — a 'storybook world.' That assessment changed when Cartographer researchers realized that Verdance's wellsprings are actually anchor-adjacent formations: the magic is leaking in from the Lattice itself. The wellsprings are not dying of natural causes. Something is consuming the Lattice pathways around Verdance, and the magic loss is a side effect.",
+  "designation": "R-042",
+  "physical_laws": "Modified thermodynamics. Ambient magical field sourced from crystalline substrata. Consciousness can directly manipulate local entropy via magical channeling.",
+  "stability": "unstable",
+  "dominant_life": "carbon-based biological (multiple sapient species: humans, elves, others)",
+  "lattice_depth": 2,
+  "id": "verdance",
+  "type": "reality",
+  "created_at": "2026-04-12T11:26:42.199Z",
+  "updated_at": "2026-04-12T11:26:42.199Z"
+}
