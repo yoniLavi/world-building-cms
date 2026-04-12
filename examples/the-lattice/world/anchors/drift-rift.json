@@ -1,0 +1,20 @@
+{
+  "tags": [
+    "unstable",
+    "dangerous",
+    "anomalous"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "Drift Rift",
+  "body": "An unstable and widening tear between Verdance and the Drift. Unlike normal anchors, which are fixed and predictable, the Drift Rift wanders — it has been observed in three different locations in Verdance over the past decade. Where it opens, reality becomes thin: objects from the Drift leak through, local physics stutters, and time briefly runs at different speeds for observers in close proximity. The Cartographers believe the Rift is related to the wellspring failures in Verdance. The Isolationists consider it proof that the Lattice itself is dangerous and that all anchors should be severed.",
+  "origin_reality_id": "verdance",
+  "destination_reality_id": "the-drift",
+  "status": "unstable",
+  "traversal_risk": "lethal",
+  "discovery_date": "Lattice Standard Year 2859",
+  "id": "drift-rift",
+  "type": "anchor",
+  "created_at": "2026-04-12T11:26:42.219Z",
+  "updated_at": "2026-04-12T11:26:42.219Z"
+}

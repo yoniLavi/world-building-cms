@@ -1,0 +1,31 @@
+{
+  "tags": [
+    "mysterious",
+    "broker",
+    "neutral",
+    "shapeshifter"
+  ],
+  "relations": [
+    {
+      "target_id": "lirien-ashvale",
+      "target_type": "character",
+      "relation": "informant_to"
+    },
+    {
+      "target_id": "thorne-blackthistle",
+      "target_type": "character",
+      "relation": "informant_to"
+    }
+  ],
+  "metadata": {},
+  "name": "Whisper",
+  "body": "No one knows Whisper's real name, species, or age. They appear differently to everyone who meets them — sometimes as an old woman, sometimes as a child, sometimes as a voice with no body at all. What is known: Whisper has information networks that span both the Keepers and the Compact, they trade exclusively in secrets and favors, and they have been seen inside the Withered Reach and returned unchanged. Some believe Whisper is a manifestation of the dying wellsprings themselves. Whisper finds this theory amusing but neither confirms nor denies it.",
+  "species": "unknown",
+  "status": "alive",
+  "title": "The Broker",
+  "location_id": "dusthaven",
+  "id": "whisper",
+  "type": "character",
+  "created_at": "2026-04-12T11:26:22.625Z",
+  "updated_at": "2026-04-12T11:26:22.625Z"
+}

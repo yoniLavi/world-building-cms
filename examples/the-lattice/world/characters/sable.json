@@ -1,0 +1,35 @@
+{
+  "tags": [
+    "ai",
+    "machina-born",
+    "researcher"
+  ],
+  "relations": [
+    {
+      "target_id": "machina",
+      "target_type": "reality",
+      "relation": "native_to"
+    },
+    {
+      "target_id": "the-cartographers-guild",
+      "target_type": "faction",
+      "relation": "member_of"
+    },
+    {
+      "target_id": "kael-7",
+      "target_type": "character",
+      "relation": "colleague_of"
+    }
+  ],
+  "metadata": {},
+  "name": "Sable",
+  "body": "An AI entity from Machina who chose, against all convention, to separate a fork of their consciousness from the planetary substrate and exist as an independent agent in the Lattice. In Machina, this is considered somewhere between eccentric and pitiable — like choosing to live as a single neuron when you could be a brain. Sable's reasons are their own, but they have expressed a fascination with what they call 'the texture of impermanence' — the experience of existing in realities where things break, decay, and end. They manifest as a shifting geometric form that most biological beings perceive as vaguely humanoid. They are the Cartographers' foremost expert on the Drift.",
+  "species": "machine intelligence",
+  "status": "alive",
+  "title": "Drift Specialist",
+  "faction_id": "the-cartographers-guild",
+  "id": "sable",
+  "type": "character",
+  "created_at": "2026-04-12T11:26:42.228Z",
+  "updated_at": "2026-04-12T11:26:42.228Z"
+}

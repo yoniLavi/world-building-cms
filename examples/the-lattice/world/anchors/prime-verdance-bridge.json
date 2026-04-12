@@ -1,0 +1,20 @@
+{
+  "tags": [
+    "major",
+    "restricted",
+    "monitored"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "Prime-Verdance Bridge",
+  "body": "The most heavily trafficked anchor between Prime and Verdance, located in a nondescript field in Prime's northern hemisphere and manifesting as a standing stone circle in Verdance's Greenveil Forest. The Keepers of the Spring in Verdance are unaware of its true nature — they consider the stones a minor sacred site. The Cartographers maintain a concealed observation post nearby in both realities. Traffic is restricted to research personnel only, due to concerns about the wellspring degradation.",
+  "origin_reality_id": "prime",
+  "destination_reality_id": "verdance",
+  "status": "active",
+  "traversal_risk": "safe",
+  "discovery_date": "Lattice Standard Year 2847",
+  "id": "prime-verdance-bridge",
+  "type": "anchor",
+  "created_at": "2026-04-12T11:26:42.207Z",
+  "updated_at": "2026-04-12T11:26:42.207Z"
+}

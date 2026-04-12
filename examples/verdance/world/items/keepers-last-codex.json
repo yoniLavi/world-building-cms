@@ -1,0 +1,19 @@
+{
+  "tags": [
+    "book",
+    "knowledge",
+    "sacred"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "Keepers Last Codex",
+  "body": "A massive tome bound in wellspring-crystal covers, containing the accumulated knowledge of the Keepers' Inner Circle over two thousand years. It records the location and status of every known wellspring (most now marked as dead), the mathematical models predicting the spiral pattern of failure, and — in its final encrypted chapter — a ritual that Lirien believes might reactivate dead wellsprings at enormous cost. The Codex cannot leave the Rootvault; it draws power from the Spire's wellspring to keep its ink visible.",
+  "item_type": "document",
+  "rarity": "unique",
+  "location_id": "the-rootvault",
+  "owner_id": "lirien-ashvale",
+  "id": "keepers-last-codex",
+  "type": "item",
+  "created_at": "2026-04-12T11:26:22.635Z",
+  "updated_at": "2026-04-12T11:26:22.635Z"
+}

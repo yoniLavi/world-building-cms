@@ -1,0 +1,35 @@
+{
+  "tags": [
+    "walker",
+    "veteran",
+    "prime-born"
+  ],
+  "relations": [
+    {
+      "target_id": "prime",
+      "target_type": "reality",
+      "relation": "native_to"
+    },
+    {
+      "target_id": "the-cartographers-guild",
+      "target_type": "faction",
+      "relation": "member_of"
+    },
+    {
+      "target_id": "the-drift",
+      "target_type": "reality",
+      "relation": "survivor_of"
+    }
+  ],
+  "metadata": {},
+  "name": "Kael-7",
+  "body": "A veteran Walker from Prime who has traversed more realities than any living being — by the Cartographers' count, over three hundred, though Kael-7 claims the actual number is 'meaningless because some of them were the same one wearing different faces.' Originally a physicist in Prime, Kael-7 was among the first generation to perceive the Lattice through meditative techniques derived from the mathematical proofs of its existence. The '7' in their name refers to the seven times they have technically died in transit and been reconstituted by the Lattice's apparent self-repair mechanisms. They are quiet, precise, and haunted by something they saw in the Drift that they refuse to describe.",
+  "species": "human (augmented)",
+  "status": "alive",
+  "title": "Senior Walker",
+  "faction_id": "the-cartographers-guild",
+  "id": "kael-7",
+  "type": "character",
+  "created_at": "2026-04-12T11:26:42.221Z",
+  "updated_at": "2026-04-12T11:26:42.221Z"
+}

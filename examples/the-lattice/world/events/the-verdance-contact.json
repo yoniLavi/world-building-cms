@@ -1,0 +1,21 @@
+{
+  "tags": [
+    "discovery",
+    "pivotal",
+    "ethical"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "The Verdance Contact",
+  "body": "Kael-7's discovery of Reality R-042 (Verdance) and the subsequent realization that the reality's magical wellsprings were connected to the Lattice. This finding upended the Cartographers' understanding of reality boundaries — it demonstrated that the Lattice does not merely connect realities but actively influences them, bleeding energy across the boundaries in ways that reshape local physics. The discovery also raised urgent ethical questions: if the wellsprings are Lattice-fed, and the Lattice is degrading, then the Cartographers bear some responsibility for a world they never intended to affect.",
+  "date_in_world": "Lattice Standard Year 2847",
+  "outcome": "Discovery of Lattice-to-reality energy transfer; ethical crisis within the Cartographers; restriction of Verdance anchor traffic",
+  "participants": [
+    "kael-7"
+  ],
+  "location_id": "prime-verdance-bridge",
+  "id": "the-verdance-contact",
+  "type": "event",
+  "created_at": "2026-04-12T11:26:42.278Z",
+  "updated_at": "2026-04-12T11:26:42.278Z"
+}

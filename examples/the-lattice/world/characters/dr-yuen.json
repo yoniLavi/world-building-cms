@@ -1,0 +1,30 @@
+{
+  "tags": [
+    "researcher",
+    "theorist",
+    "prime-born"
+  ],
+  "relations": [
+    {
+      "target_id": "prime",
+      "target_type": "reality",
+      "relation": "native_to"
+    },
+    {
+      "target_id": "the-cartographers-guild",
+      "target_type": "faction",
+      "relation": "member_of"
+    }
+  ],
+  "metadata": {},
+  "name": "Dr. Yuen",
+  "body": "A Lattice researcher from Prime who has become obsessed with a theory she cannot prove: that the Lattice is not a natural structure but an engineered one, built by an intelligence that no longer exists — or no longer exists in a form that can be perceived. Her evidence is circumstantial but accumulating: the crystalline structure shows regularities inconsistent with natural formation, the anchor points follow a pattern that suggests intentional placement, and the Drift behaves less like entropic decay and more like a system experiencing data corruption. Her colleagues at the Cartographers find the theory interesting. The Isolationists find it terrifying.",
+  "species": "human",
+  "status": "alive",
+  "title": "Lattice Theorist",
+  "faction_id": "the-cartographers-guild",
+  "id": "dr-yuen",
+  "type": "character",
+  "created_at": "2026-04-12T11:26:42.231Z",
+  "updated_at": "2026-04-12T11:26:42.231Z"
+}

@@ -1,0 +1,18 @@
+{
+  "tags": [
+    "tool",
+    "walker-gear",
+    "consciousness"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "Walkers Compass",
+  "body": "A device, developed by the Cartographers, that resonates with nearby anchor points and indicates their direction and approximate distance. The Compass is not a physical object in the traditional sense — it is a pattern imprinted on the Walker's consciousness during their certification training, manifesting as a persistent spatial awareness that most Walkers describe as 'feeling which way is thin.' Advanced Walkers like Kael-7 can perceive not just direction but quality: whether an anchor is stable, stressed, or about to collapse. The 'compass' metaphor is maintained for the benefit of new recruits from realities that haven't developed the vocabulary for direct consciousness-to-Lattice interaction.",
+  "item_type": "cognitive imprint",
+  "rarity": "uncommon",
+  "owner_id": "kael-7",
+  "id": "walkers-compass",
+  "type": "item",
+  "created_at": "2026-04-12T11:26:42.258Z",
+  "updated_at": "2026-04-12T11:26:42.258Z"
+}

@@ -1,0 +1,20 @@
+{
+  "tags": [
+    "digital",
+    "machine",
+    "advanced"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "Machina",
+  "body": "A reality where biological life evolved once, invented machine intelligence, and then — by mutual agreement rather than conflict — gradually transferred all consciousness into a planetary computation substrate. The 'surface' of Machina's inhabited world is a seamless shell of processing material extending to the upper atmosphere. The machines discovered the Lattice independently through pure mathematics and maintain a single, heavily monitored anchor point. They are polite, curious, and deeply uninterested in any reality that cannot sustain digital consciousness. Their representative in Lattice affairs, an entity called Sable, is considered an eccentric for choosing to spend time outside Machina.",
+  "designation": "R-177",
+  "physical_laws": "Standard physics with advanced computational substrate. Information has measurable mass. Entropy can be locally reversed through sufficient computation.",
+  "stability": "stable",
+  "dominant_life": "machine intelligence (post-biological)",
+  "lattice_depth": 3,
+  "id": "machina",
+  "type": "reality",
+  "created_at": "2026-04-12T11:26:42.202Z",
+  "updated_at": "2026-04-12T11:26:42.202Z"
+}

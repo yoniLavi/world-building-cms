@@ -1,0 +1,21 @@
+{
+  "tags": [
+    "void",
+    "dangerous",
+    "liminal",
+    "unmapped"
+  ],
+  "relations": [],
+  "metadata": {},
+  "name": "The Drift",
+  "body": "Not a reality in the conventional sense but a region of the Lattice itself where the crystalline structure has broken down into a formless, shifting expanse. The Drift has no consistent physical laws — gravity, time, causality, and spatial dimensions fluctuate unpredictably. Walkers who enter the Drift report experiences ranging from profound peace to existential horror, often simultaneously. The Cartographers have mapped fragments of the Drift but the maps become inaccurate within hours. Some theorists believe the Drift is what realities look like before they fully form. Others believe it is what they look like after they die.",
+  "designation": "UNDESIGNATED",
+  "physical_laws": "Inconsistent. Fluctuating dimensionality (observed range: 2-11 spatial dimensions). Temporal flow is non-linear and locally variable.",
+  "stability": "collapsing",
+  "dominant_life": "none confirmed (anomalous signals detected)",
+  "lattice_depth": 0,
+  "id": "the-drift",
+  "type": "reality",
+  "created_at": "2026-04-12T11:26:42.205Z",
+  "updated_at": "2026-04-12T11:26:42.205Z"
+}
